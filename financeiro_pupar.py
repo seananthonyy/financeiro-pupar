@@ -339,11 +339,13 @@ def _PuparBb(ticker, dataIso, pu):
 
 
 def ObterPupar(ticker, dataIso, usarBb=True):
-    """PUPar na data, FI → B3 (→ bondbuilder), chutando o PU (1000→100→1).
-    Retorna (pupar, fonte, puUsado) ou (None, None, None)."""
-    fontes = [("fi", _PuparFi), ("b3", _PuparB3)]
+    """PUPar na data chutando o PU (1000->100->1). Ordem: toda a FI Analytics
+    primeiro (deb/cr + bondbuilder) e só depois a B3 — o bondbuilder é FI, então
+    entra antes da B3. Retorna (pupar, fonte, puUsado) ou (None, None, None)."""
+    fontes = [("fi", _PuparFi)]
     if usarBb:
-        fontes.append(("bb", _PuparBb))
+        fontes.append(("bb", _PuparBb))   # bondbuilder é FI: antes da B3
+    fontes.append(("b3", _PuparB3))
     for nomeFonte, funcao in fontes:
         for pu in ESCALAS_PU:
             try:
